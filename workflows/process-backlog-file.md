@@ -35,6 +35,8 @@ Launch **one `general-purpose` agent per item**, all **in a single message** (mu
 
 With all the agents' proposals, **work out the dependency chain** (golden rule 9): order the items in implementation order (by default, the order of `backlog.txt`); item *n* is the predecessor of item *n+1* when they share parent/area, items that can run in parallel share a predecessor instead, and the first item of each chain links to the active sibling it depends on, if any. The agents can't see each other's proposals, so this is decided here, not in Phase 1.
 
+Also work out each item's position here (`CLAUDE.md → Backlog position`), not in Phase 1: the agents can't see each other's items. Pick one anchor per group of items with the same parent, assignee and iteration; the group's items split that anchor's gap in chain order. Groups that resolve to the same anchor (e.g. one assignee under two parents, both falling back to the assignee's last item) split that gap together, one group after another, so their values never collide.
+
 Then show **a single tree** (format from step 5 of `create-pbi.md`, one block per item), headed by the target project:
 
 ```
@@ -43,6 +45,8 @@ Then show **a single tree** (format from step 5 of `create-pbi.md`, one block pe
     └── Title: {title}
         Repo: {RepoName}
         Area: {area}
+        Iteration: {iteration or backlog} | Assigned: {assignee or unassigned}
+        Position: after #{id} {title} or [1]   ← or "none"
         AC: {n} bullets | Tags: {tags}
         Predecessor: [1] or #{id} {title} | Successor: [3] or #{id}   ← or "none"
         ⚠ Possible duplicate: #{id} {title}   ← only if applicable
@@ -61,6 +65,8 @@ Launch **one agent per approved item**, all in a single message. Each agent rece
 - Returns the **ID + URL** of each created work item, or the **error** if something fails (do not retry more than once).
 
 Dependency links between items of the batch need the IDs of both ends, so the creation agents only link the existing `#id` ends (above). Once **all** agents finish, link the in-batch chain yourself from the returned IDs — each item to its in-batch predecessor; that one link also gives the predecessor its successor, so the `[n]` successors in the preview need no separate link. If an item failed, skip its links and report the broken chain in the summary.
+
+Then place every created item at its confirmed position (`CLAUDE.md → Backlog position`), group by group as worked out in step 4. Read the anchors' order values again right before writing.
 
 ### 6. Final summary
 

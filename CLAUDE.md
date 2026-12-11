@@ -42,6 +42,7 @@ Only once per session; it does not repeat before each workflow.
 7. **Every backlog item (and Bug) is associated with a repository**, indicated in its description (`## Repository` section). If the user does not specify it, infer the best fit by metadata matching (name/area/tech stack) over the available repos, propose 2-3 candidates and confirm.
 8. **Never mix projects**: every creation/edit preview indicates the target project (`[project: <alias> — <org>/<project>]`). On any ambiguity about which project an item goes to, ask before writing to ADO.
 9. **Every new work item gets its predecessor/successor by default** (Epic, Feature, backlog item, Bug): propose them in the preview and create the links together with the item — see *Dependency links* below. Leaving an item without dependencies requires the preview to say so explicitly (`Predecessor: none | Successor: none`).
+10. **Every new `<requirement>` and `<bug>` is placed in the backlog right after it is created** — see *Backlog position* below. Created through the API, an item has no backlog order value, so ADO sorts it to the very end of the backlog and sprint, away from its siblings.
 
 ## Dependency links (predecessor / successor)
 
@@ -65,6 +66,24 @@ Every workflow in `workflows/*.md` runs under the same context (stated once here
 ## Process per project
 
 Each ADO project may use a different process template (Scrum, Agile, Basic, CMMI or custom), which changes **work item types** (`Product Backlog Item` vs `User Story` vs `Issue`…), **states** (`Done` vs `Closed`…) and **hierarchy** (Basic has no Feature). The actual names live in the `## Process` section of `<project>/config.md` and the workflows use them as placeholders — never hardcode types/states of a specific process in the workflows. **Placeholder names match the config keys exactly**: `<epic>`, `<feature>`, `<requirement>`, `<bug>`, `<task>` (from `work_item_types`) and `<closed_states>`, `<removed_states>`, `<inactive_parent_states>` (from `states`). Fields specific to one template (e.g. `Microsoft.VSTS.Common.AcceptanceCriteria`, `Severity`, `ReproSteps`) exist only where the process defines them — the workflows say how to degrade when they don't.
+
+## Backlog position
+
+Applies to every `<requirement>` and `<bug>` created by a workflow, including those structured by `atlas-*` skills (place them after creation). Epics and Features are left where ADO puts them.
+
+Created through the API, an item has no backlog order value, so ADO sorts it to the very end of the backlog and of the sprint, away from its siblings. Every new `<requirement>` and `<bug>` is therefore placed right after it is created.
+
+- **Field**: `backlog_order_field` from the config's **Process** section (`Microsoft.VSTS.Common.BacklogPriority` in Scrum, `Microsoft.VSTS.Common.StackRank` in Agile, CMMI and Basic). If the config lacks it, work it out from `process_template` that way, confirm it with `wit_get_work_item_type` on `<requirement>`, and write it to the config.
+- **Anchor** — the item the new one goes right after, picked from the items in the same iteration as the new item (none = the backlog) that have an order value and are not in `<removed_states>` (closed items count), by highest order value. Teams often keep each person's items together, so an assigned item looks among its assignee's first:
+  1. the last sibling under the same parent with the same assignee;
+  2. the last item with the same assignee;
+  3. the last sibling under the same parent;
+  4. the last item in the same area path.
+  Steps 1 and 2 apply only when the new item is assigned. No anchor → leave the item as it is and say `Position: none` in the preview.
+- **Value**: the midpoint between the anchor's order value and the next higher one among the items of the **anchor's** area path in the new item's iteration (anchor + 1000 when the anchor is the last). Only the new item is written: every other item keeps its value and its place. If the next value equals the anchor's, there is no gap: give the new item the anchor's value and say in the report that the two share it, so ADO decides their order.
+- **Batch**: split that one gap evenly among the batch items, in dependency-chain order, so they sit together after the anchor in implementation order.
+- **Preview**: each item shows `Iteration: {iteration or backlog} | Assigned: {assignee or unassigned}` and `Position: after #{id} {title}` (or `none`). The user can pick another anchor before confirming.
+- **Creation**: after the parent and dependency links, `wit_update_work_item` with `/fields/<backlog_order_field>` = the value. Read the anchor and its next item with one WIQL query (`ORDER BY [<backlog_order_field>]`) right before writing, not from the snapshot, which does not carry the order.
 
 ## Tool selection for creating items
 
@@ -93,6 +112,7 @@ Functions are invoked on the **MCP server of the active project**: prefix `mcp__
 
 - Backlog reading: `wit_query_by_wiql`, `wit_get_work_items_batch_by_ids`, `wit_list_backlog_work_items`.
 - Creation: `wit_create_work_item` + `wit_add_child_work_items` or `wit_work_items_link` (relation `System.LinkTypes.Hierarchy-Reverse` for child→parent).
+- Backlog position: `wit_update_work_item` on `<backlog_order_field>` (`CLAUDE.md → Backlog position`).
 - Process discovery: `wit_list_backlogs`, `wit_get_work_item_type` (bootstrap step 0).
 - Repos: `repo_list_repos_by_project`, `repo_list_directory`, `repo_get_file_content`, `search_code`. For **structure analysis** prefer cloning/reusing locally + direct tree reading (`workflows/analyze-repo.md`); the MCP `repo_*` functions remain as one-off reads/fallback.
 - PR derived from a backlog item: skill `atlas-azure-devops-pr`.

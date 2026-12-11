@@ -22,7 +22,8 @@ Warn the user that it is a full scan (it may take a while) and **confirm** befor
 2. **Discover the process** (actual work item types and states, including custom processes):
    - `wit_list_backlogs` → backlog levels and types per level (epic / feature / requirement).
    - `wit_get_work_item_type` for each relevant type → valid states.
-   - Fill in the `## Process` section of `<project_dir>/config.md` (`work_item_types`, `states`, `backlog_levels`) and the `Process` column of `projects.md`.
+   - The backlog order field: `Microsoft.VSTS.Common.BacklogPriority` in Scrum-based processes, `Microsoft.VSTS.Common.StackRank` otherwise; confirm it is among the `<requirement>` type's fields.
+   - Fill in the `## Process` section of `<project_dir>/config.md` (`work_item_types`, `states`, `backlog_levels`, `backlog_order_field`) and the `Process` column of `projects.md`.
 
 ### 1. Scan all repos of the project
 

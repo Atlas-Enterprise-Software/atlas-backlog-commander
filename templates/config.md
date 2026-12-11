@@ -28,6 +28,7 @@
   - removed_states: `<TODO — e.g. Removed>`
   - inactive_parent_states: `<TODO — e.g. Done, Closed, Removed, Inactive>` (golden rule 5)
 - **backlog_levels**: `<TODO — e.g. Epic → Feature → PBI/Bug>`
+- **backlog_order_field**: `<TODO — Scrum: Microsoft.VSTS.Common.BacklogPriority · Agile/CMMI/Basic: Microsoft.VSTS.Common.StackRank>` (see `CLAUDE.md → Backlog position`)
 
 ## Main area paths
 

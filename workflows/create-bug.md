@@ -75,10 +75,14 @@ BUG (new) [Sev: {sev} | Pri: {pri} | Env: {env}]
 └── Title: {title}
     Repo: {RepoName}
     Area: {area}
+    Iteration: {iteration or backlog} | Assigned: {assignee or unassigned}
+    Position: after #{id} {title}   ← or "none"
     Parent: #{parentId} {parentTitle}
     Tags: {tags}
     Predecessor: #{id} {title} | Successor: #{id} {title}   ← or "none"
 ```
+The `Position` line names the anchor the bug goes after, picked as in `CLAUDE.md → Backlog position`.
+
 Wait for confirmation.
 
 ### 6. Create in ADO
@@ -92,7 +96,7 @@ Wait for confirmation.
   - `Microsoft.VSTS.Common.Priority`: priority
   - (the three `Microsoft.VSTS.*` fields only where the process defines them — see Process guard)
 
-Link to the parent (`wit_work_items_link`, `System.LinkTypes.Hierarchy-Reverse`). Then link the confirmed predecessor/successor (`CLAUDE.md → Dependency links`).
+Link to the parent (`wit_work_items_link`, `System.LinkTypes.Hierarchy-Reverse`). Then link the confirmed predecessor/successor (`CLAUDE.md → Dependency links`), and finally place the bug after its confirmed anchor (`CLAUDE.md → Backlog position`).
 
 ### 7. Post-create
 

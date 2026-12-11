@@ -68,9 +68,13 @@ For backlog items that are **NOT** .NET Web API CRUD or standard Blazor developm
 └── Title: {title}
     Repo: {RepoName}
     Area: {area}
+    Iteration: {iteration or backlog} | Assigned: {assignee or unassigned}
+    Position: after #{id} {title}   ← or "none"
     AC: {n} bullets | Tags: {tags}
     Predecessor: #{id} {title} | Successor: #{id} {title}   ← or "none"
 ```
+The `Position` line names the anchor the item goes after, picked as in `CLAUDE.md → Backlog position`.
+
 Wait for confirmation.
 
 ### 6. Create in ADO
@@ -85,6 +89,8 @@ Wait for confirmation.
 Link to the parent Feature with `wit_work_items_link` (`System.LinkTypes.Hierarchy-Reverse`).
 
 Then link the confirmed predecessor/successor (`CLAUDE.md → Dependency links`). Several items → create them in predecessor order.
+
+Finally place the item after its confirmed anchor (`CLAUDE.md → Backlog position`).
 
 ### 7. Post-create
 
